@@ -828,6 +828,28 @@ describe("selector UI", function()
         assert.are.same("beta", confirmed[2].value)
     end)
 
+    it("does not call confirm when the prompt matches nothing", function()
+        local confirmed = false
+        local refresh = core_editor_setup.select_from_options({ "alpha", "beta" }, {
+            confirm = function()
+                confirmed = true
+            end,
+            deserialize = function(value)
+                return { display = value, value = value }
+            end,
+        })
+
+        local prompt_buffer = vim.api.nvim_win_get_buf(get_selector_prompt_window())
+
+        vim.api.nvim_buf_set_lines(prompt_buffer, 0, 1, false, { "zzz" })
+        refresh()
+        vim.cmd.stopinsert()
+        press_normal("<CR>")
+        vim.wait(50)
+
+        assert.is_false(confirmed)
+    end)
+
     it("confirms the hovered entry as a one-item list when multi-select has no explicit selections", function()
         ---@type _my.selector_gui.entry.Selection[]?
         local confirmed = nil

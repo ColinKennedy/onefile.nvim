@@ -892,6 +892,10 @@ function M.select_from_options(values, options)
         local entry = state.filtered[state.selected]
 
         if not options.multiple_selection then
+            if not entry then
+                return -- Nothing matched the prompt, so there is nothing to confirm.
+            end
+
             options.confirm(entry)
 
             return

@@ -37,6 +37,12 @@ jobs:
     - name: Checkout
       uses: actions/checkout@master
 
+    - name: Install unzip (Windows)
+      # NOTE: rhysd/action-setup-vim extracts nvim-win64.zip with `unzip`,
+      # which is missing on windows runners.
+      if: ${{ runner.os == 'Windows' }}
+      run: choco install unzip -y --no-progress
+
     - name: Install Neovim
       uses: rhysd/action-setup-vim@v1
       with:

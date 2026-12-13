@@ -28,7 +28,7 @@ describe("quickfix focus mapping", function()
         })
         vim.cmd.copen()
 
-        local quickfix_window = vim.fn.getqflist({ winid = true }).winid
+        local quickfix_window = vim.fn.getqflist({ winid = 0 }).winid
         vim.api.nvim_set_current_win(source_window)
 
         assert.True(core_editor_setup.focus_quickfix())
@@ -42,7 +42,7 @@ describe("quickfix focus mapping", function()
 
         assert.False(core_editor_setup.focus_quickfix())
         assert.equal(source_window, vim.api.nvim_get_current_win())
-        assert.equal(0, vim.fn.getqflist({ winid = true }).winid)
+        assert.equal(0, vim.fn.getqflist({ winid = 0 }).winid)
     end)
 
     it("maps Space-q to focus the quickfix window", function()

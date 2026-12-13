@@ -152,7 +152,7 @@ jobs:
       # environment variable
       with:
         neovim: true
-        version: v0.12.7  # NOTE: pinned; stable (v0.13.0) annotations add llscheck warnings
+        version: stable
       env:
         # NOTE: Works around rhysd/action-setup-vim#80 (EXDEV on new runners)
         TMPDIR: ${{ runner.temp }}

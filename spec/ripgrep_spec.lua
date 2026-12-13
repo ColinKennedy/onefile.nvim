@@ -116,7 +116,7 @@ describe("ripgrep quickfix", function()
         assert.equal(normalize_path(utility), normalize_path(vim.api.nvim_buf_get_name(quickfix[2].bufnr)))
         assert.equal("lua/modules/utilities/core_helpers.lua", quickfix[2].module)
 
-        local quickfix_window = vim.fn.getqflist({ winid = true }).winid
+        local quickfix_window = vim.fn.getqflist({ winid = 0 }).winid --[[@as integer]]
         local quickfix_buffer = vim.api.nvim_win_get_buf(quickfix_window)
         local lines = vim.api.nvim_buf_get_lines(quickfix_buffer, 0, -1, false)
 
@@ -207,7 +207,7 @@ describe("ripgrep quickfix", function()
         end))
 
         local quickfix = vim.fn.getqflist()
-        local quickfix_window = vim.fn.getqflist({ winid = true }).winid
+        local quickfix_window = vim.fn.getqflist({ winid = 0 }).winid --[[@as integer]]
         local quickfix_buffer = vim.api.nvim_win_get_buf(quickfix_window)
         local lines = vim.api.nvim_buf_get_lines(quickfix_buffer, 0, -1, false)
 
@@ -314,7 +314,7 @@ describe("ripgrep quickfix", function()
         end))
 
         local quickfix = vim.fn.getqflist()
-        local quickfix_window = vim.fn.getqflist({ winid = true }).winid
+        local quickfix_window = vim.fn.getqflist({ winid = 0 }).winid --[[@as integer]]
         local quickfix_buffer = vim.api.nvim_win_get_buf(quickfix_window)
         local lines = vim.api.nvim_buf_get_lines(quickfix_buffer, 0, -1, false)
 

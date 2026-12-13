@@ -659,7 +659,12 @@ local function _open_window(state)
     vim.cmd("topleft " .. tostring(_SIDEBAR_WIDTH) .. "vsplit")
     state.window = vim.api.nvim_get_current_win()
     vim.api.nvim_win_set_buf(state.window, state.buffer)
-    vim.api.nvim_win_set_width(state.window, _SIDEBAR_WIDTH)
+    if vim.api.nvim_win_resize then
+        vim.api.nvim_win_resize(state.window, _SIDEBAR_WIDTH, -1)
+    else
+        ---@diagnostic disable-next-line: deprecated
+        vim.api.nvim_win_set_width(state.window, _SIDEBAR_WIDTH)
+    end
     vim.wo[state.window].winfixbuf = true
 end
 

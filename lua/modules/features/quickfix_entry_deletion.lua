@@ -21,7 +21,7 @@ end
 --- Get every entry shown in `window`, plus the metadata needed to restore it.
 ---
 ---@param window integer The quickfix-style window to inspect.
----@return vim.fn.setqflist.what # The `getqflist()` / `getloclist()` dictionary.
+---@return table # The `getqflist()` / `getloclist()` dictionary.
 function _P.get_list(window)
     if _P.is_location_list(window) then
         return vim.fn.getloclist(window, { all = 0 })

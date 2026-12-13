@@ -3,7 +3,7 @@
 local M = {}
 ---@class _my.put_text_objects._P
 ---@field operatorfunc_caller (fun(type_: string): nil)? The pending custom operatorfunc behavior.
----@field operatorfunc_original string? The 'operatorfunc' value to restore once the operator ends.
+---@field operatorfunc_original (string | fun(type_: string): nil)? The 'operatorfunc' to restore.
 local _P = {}
 
 _P.operatorfunc_caller = nil

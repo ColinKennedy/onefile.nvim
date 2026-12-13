@@ -1204,7 +1204,12 @@ local function _open_aerial_window(state)
     vim.wo[state.aerial_window].relativenumber = false
     vim.wo[state.aerial_window].signcolumn = "no"
     vim.wo[state.aerial_window].foldcolumn = "0"
-    vim.api.nvim_win_set_width(state.aerial_window, _SIDEBAR_WIDTH)
+    if vim.api.nvim_win_resize then
+        vim.api.nvim_win_resize(state.aerial_window, _SIDEBAR_WIDTH, -1)
+    else
+        ---@diagnostic disable-next-line: deprecated
+        vim.api.nvim_win_set_width(state.aerial_window, _SIDEBAR_WIDTH)
+    end
 end
 
 --- Close one aerial state.

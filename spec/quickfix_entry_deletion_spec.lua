@@ -43,7 +43,7 @@ local function open_quickfix(texts)
     vim.fn.setqflist({}, " ", { items = make_items(texts), title = "Some Title" })
     vim.cmd.copen({ mods = { silent = true } })
 
-    return vim.fn.getqflist({ winid = true }).winid
+    return vim.fn.getqflist({ winid = 0 }).winid
 end
 
 --- Type `keys` as if a user pressed them, and wait for the result.
@@ -185,7 +185,7 @@ describe("quickfix entry deletion", function()
         vim.fn.setqflist({}, " ", { items = {}, title = "Empty Title" })
         vim.cmd.copen({ mods = { silent = true } })
 
-        local window = vim.fn.getqflist({ winid = true }).winid
+        local window = vim.fn.getqflist({ winid = 0 }).winid --[[@as integer]]
         vim.api.nvim_set_current_win(window)
 
         call_keys("dd")

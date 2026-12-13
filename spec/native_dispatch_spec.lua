@@ -155,7 +155,7 @@ describe("native dispatch", function()
             "plain teardown log",
         })
 
-        local quickfix = vim.fn.getqflist({ title = true, items = true })
+        local quickfix = vim.fn.getqflist({ title = 0, items = 0 })
 
         assert.equal("Dispatch: rg needle", quickfix.title)
         assert.equal(3, #quickfix.items)
@@ -184,7 +184,7 @@ describe("native dispatch", function()
             "lua/example.lua:8:3:found needle",
         })
 
-        local quickfix = vim.fn.getqflist({ items = true })
+        local quickfix = vim.fn.getqflist({ items = 0 })
 
         assert.equal(2, #quickfix.items)
         assert.equal(7, quickfix.items[1].lnum)
@@ -205,7 +205,7 @@ describe("native dispatch", function()
             "lua/example.lua:7:3:second report",
         })
 
-        local quickfix = vim.fn.getqflist({ items = true })
+        local quickfix = vim.fn.getqflist({ items = 0 })
 
         assert.equal(3, #quickfix.items)
         assert.equal("first report", quickfix.items[1].text)
@@ -256,7 +256,7 @@ describe("native dispatch", function()
             "lua/example.lua:7:3:found needle",
         })
 
-        local quickfix = vim.fn.getqflist({ items = true })
+        local quickfix = vim.fn.getqflist({ items = 0 })
 
         assert.equal(3, #quickfix.items)
         assert.equal("plain log", quickfix.items[1].text)
@@ -360,7 +360,7 @@ describe("native dispatch", function()
             "Checking lua/modules/example.lua OK",
         }, 0)
 
-        local quickfix = vim.fn.getqflist({ title = true, items = true })
+        local quickfix = vim.fn.getqflist({ title = 0, items = 0 })
 
         assert.equal("Ripgrep: needle", quickfix.title)
         assert.equal(1, #quickfix.items)
@@ -381,7 +381,7 @@ describe("native dispatch", function()
             "Checking lua/modules/example.lua OK",
         }, 0)
 
-        local quickfix = vim.fn.getqflist({ title = true, items = true })
+        local quickfix = vim.fn.getqflist({ title = 0, items = 0 })
 
         assert.equal("Dispatch: make luacheck", quickfix.title)
         assert.are.same({}, quickfix.items)
@@ -590,7 +590,12 @@ describe("native dispatch", function()
         vim.cmd("silent! only")
         vim.cmd("botright new")
         local terminal_window = vim.api.nvim_get_current_win()
-        vim.api.nvim_win_set_height(terminal_window, 6)
+        if vim.api.nvim_win_resize then
+            vim.api.nvim_win_resize(terminal_window, -1, 6)
+        else
+            ---@diagnostic disable-next-line: deprecated
+            vim.api.nvim_win_set_height(terminal_window, 6)
+        end
 
         local height_before = vim.api.nvim_win_get_height(terminal_window)
 
@@ -599,7 +604,12 @@ describe("native dispatch", function()
         -- the bottom terminal. This is exactly what disturbed the layout before.
         local original_open_display = native_dispatch._P.open_display
         rawset(native_dispatch._P, "open_display", function()
-            vim.api.nvim_win_set_height(terminal_window, 2)
+            if vim.api.nvim_win_resize then
+                vim.api.nvim_win_resize(terminal_window, -1, 2)
+            else
+                ---@diagnostic disable-next-line: deprecated
+                vim.api.nvim_win_set_height(terminal_window, 2)
+            end
 
             return {
                 write = function() end,

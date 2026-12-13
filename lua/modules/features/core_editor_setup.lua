@@ -2182,7 +2182,7 @@ vim.api.nvim_create_autocmd("FileType", {
 vim.api.nvim_create_autocmd("FileType", {
     callback = function()
         vim.keymap.set("n", "<leader>ct", function()
-            local current_name = vim.fn.getqflist({ title = true, winid = true }).title
+            local current_name = vim.fn.getqflist({ title = 0, winid = 0 }).title
             local name = vim.fn.input("New Name: ", current_name)
 
             if name == "" then
@@ -2274,12 +2274,18 @@ vim.api.nvim_create_autocmd("BufRead", {
 
 -- Highlight when yanking (copying) text
 --  Try it with `yap` in normal mode
---  See `:help vim.highlight.on_yank()`
+--  See `:help vim.hl.hl_op()`
 vim.api.nvim_create_autocmd("TextYankPost", {
     desc = "Highlight when yanking (copying) text",
     group = vim.api.nvim_create_augroup("my.highlight.yank", { clear = true }),
     callback = function()
-        vim.highlight.on_yank()
+        if vim.hl and vim.hl.hl_op then
+            vim.hl.hl_op()
+        else
+            -- NOTE: Neovim < 0.13 has no `vim.hl.hl_op`.
+            ---@diagnostic disable-next-line: deprecated
+            (vim.hl or vim.highlight).on_yank()
+        end
     end,
 })
 
@@ -2451,7 +2457,7 @@ vim.api.nvim_create_autocmd({ "FocusLost", "WinLeave" }, {
 -- In vimdiff mode, make diffs open as vertical buffers
 -- Seriously. Why is this not the default
 --
-vim.opt.diffopt:append({ "vertical" })
+vim.opt.diffopt:append("vertical")
 
 -- This makes joining lines more intelligent
 --
@@ -2479,7 +2485,7 @@ vim.opt.diffopt:append({ "vertical" })
 -- Reference: kinbiko.com/vim/my-shiniest-vim-gems
 --
 if vim.v.version > 703 then
-    vim.opt.formatoptions:append({ "j" })
+    vim.opt.formatoptions:append("j")
 end
 
 -- Disable tag completion (TAB)

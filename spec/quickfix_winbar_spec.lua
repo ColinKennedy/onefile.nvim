@@ -32,7 +32,7 @@ describe("quickfix winbar", function()
         })
         vim.cmd.copen({ mods = { silent = true } })
 
-        local window = vim.fn.getqflist({ winid = true }).winid
+        local window = vim.fn.getqflist({ winid = 0 }).winid --[[@as integer]]
 
         assert.equal(quickfix_winbar.WINBAR_EXPRESSION, vim.wo[window].winbar)
         assert.equal(" Some Quickfix Title", get_rendered_winbar(window))
@@ -45,7 +45,7 @@ describe("quickfix winbar", function()
         })
         vim.cmd.copen({ mods = { silent = true } })
 
-        local window = vim.fn.getqflist({ winid = true }).winid
+        local window = vim.fn.getqflist({ winid = 0 }).winid --[[@as integer]]
 
         vim.fn.setqflist({}, "r", { title = "Second Title" })
 
@@ -59,7 +59,7 @@ describe("quickfix winbar", function()
         })
         vim.cmd.copen({ mods = { silent = true } })
 
-        local window = vim.fn.getqflist({ winid = true }).winid
+        local window = vim.fn.getqflist({ winid = 0 }).winid --[[@as integer]]
 
         assert.equal(" Quickfix", get_rendered_winbar(window))
     end)

@@ -442,7 +442,7 @@ end
 ---
 ---@param options _my.dispatch.Options The dispatch options.
 function _P.clear_previous_results(options)
-    if vim.fn.getqflist({ title = true }).title ~= _P.get_quickfix_title(options) then
+    if vim.fn.getqflist({ title = 0 }).title ~= _P.get_quickfix_title(options) then
         return
     end
 

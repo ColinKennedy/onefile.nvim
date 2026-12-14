@@ -16,6 +16,8 @@ local _P = {}
 local _METADATA_MARKER = "---"
 -- NOTE: obsidian.nvim uses YAML and aliases is a string[] that starts with "aliases:"
 local _ALIASES_KEY = "aliases"
+-- NOTE: A note's page ID is a scalar, e.g. `id: 123456-foo-bar`.
+local _ID_KEY = "id"
 -- NOTE: obsidian.nvim uses YAML and tags is a string[] that starts with "tags:"
 local _TAGS_KEY = "tags"
 -- NOTE: obsidian tags are hierarchical. e.g. `"food/protein"` is a child of `"food"`.
@@ -153,6 +155,53 @@ function _P.get_aliases(path)
     for alias in _P.iter_aliases(path) do
         table.insert(output, alias)
     end
+
+    return output
+end
+
+--- Read a note's page ID from its top YAML frontmatter.
+---
+--- Raises:
+---     If `path` cannot be read for data.
+---
+---@param path string An absolute path on-disk to some obsidian note to query from.
+---@return string? # The ID (e.g. `"123456-foo-bar"`), if the note declares one.
+function _P.get_frontmatter_id(path)
+    local handler = io.open(path)
+
+    if not handler then
+        error(string.format('File "%s" could not be opened.', path), 0)
+    end
+
+    local line_number = 0
+    ---@type string?
+    local output = nil
+
+    for line in handler:lines() do
+        line_number = line_number + 1
+
+        if line_number == 1 then
+            if line ~= _METADATA_MARKER then
+                break
+            end
+        elseif line == _METADATA_MARKER then
+            break
+        else
+            local value = line:match("^" .. _ID_KEY .. ":%s*(.-)%s*$")
+
+            if value then
+                value = value:gsub("^([\"'])(.*)%1$", "%2")
+
+                if value ~= "" then
+                    output = value
+                end
+
+                break
+            end
+        end
+    end
+
+    handler:close()
 
     return output
 end
@@ -355,6 +404,29 @@ function _P.find_note_by_alias(workspace_root, target)
     return nil
 end
 
+--- Find the first note in `workspace_root` whose alias or frontmatter ID matches `target`.
+---
+---@param workspace_root string The workspace to scan.
+---@param target string The wikilink target to match. e.g. `"Foo Bar"` or `"123456-foo-bar"`.
+---@return string? # The matching note path, if any.
+function _P.find_note_by_target(workspace_root, target)
+    local by_alias = _P.find_note_by_alias(workspace_root, target)
+
+    if by_alias then
+        return by_alias
+    end
+
+    for _, path in ipairs(_P.get_markdown_files(workspace_root)) do
+        local identifier = _P.get_frontmatter_id(path)
+
+        if identifier and _P.is_alias_match(identifier, target) then
+            return path
+        end
+    end
+
+    return nil
+end
+
 --- Create a note in `workspace_root` using the standard Obsidian note template.
 ---
 ---@param workspace_root string The workspace where the note should be created.
@@ -392,7 +464,7 @@ function _P.create_note_in_workspace(workspace_root, title)
     return path
 end
 
---- Go to the Obsidian note whose alias matches the wikilink under the cursor.
+--- Go to the Obsidian note whose alias or ID matches the wikilink under the cursor.
 function _P.go_to_definition()
     local buffer = vim.api.nvim_get_current_buf()
     local path = vim.api.nvim_buf_get_name(buffer)
@@ -413,7 +485,7 @@ function _P.go_to_definition()
         return
     end
 
-    local note = _P.find_note_by_alias(workspace_root, target)
+    local note = _P.find_note_by_target(workspace_root, target)
 
     if not note then
         local answer = vim.fn.confirm(string.format('Create Obsidian note "%s"?', target), "&Yes\n&No", 2)
@@ -442,7 +514,7 @@ function _P.setup_buffer_keymaps(buffer)
 
     vim.keymap.set("n", "gd", _P.go_to_definition, {
         buffer = buffer,
-        desc = "Go to Obsidian note by alias.",
+        desc = "Go to Obsidian note by alias or ID.",
     })
 end
 

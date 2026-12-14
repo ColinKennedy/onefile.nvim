@@ -272,6 +272,21 @@ describe("modules.plugins.obsidian", function()
         vim.fn.delete(root, "rf")
     end)
 
+    it("finds notes by frontmatter ID", function()
+        local root = vim.fn.tempname()
+        local note = vim.fs.joinpath(root, "foo", "nested", "a.md")
+
+        vim.fn.mkdir(vim.fs.dirname(note), "p")
+        vim.fn.writefile({ "---", "id: 123456-foo-bar-fizz-buzz", "aliases:", "  - Other", "---" }, note)
+
+        assert.equal(
+            obsidian.normalize_path(note),
+            obsidian.find_note_by_target(vim.fs.joinpath(root, "foo"), "123456-foo-bar-fizz-buzz")
+        )
+        assert.is_nil(obsidian.find_note_by_target(vim.fs.joinpath(root, "foo"), "missing"))
+        vim.fn.delete(root, "rf")
+    end)
+
     it("resolves the workspace from the first directory under the vault root", function()
         local root = vim.fn.tempname()
         local note = vim.fs.joinpath(root, "foo", "nested", "note.md")

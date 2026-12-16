@@ -325,6 +325,7 @@ end
 
 -- NOTE: Top-level vault directories that are never searched or selectable as workspaces.
 -- Directories starting with `.` or `_` (e.g. `__pycache__`) are excluded as well.
+---@type table<string, boolean>
 local _EXCLUDED_WORKSPACES = { rumblepipe = true, vaultrag = true }
 
 --- Check if a top-level vault directory should be ignored.

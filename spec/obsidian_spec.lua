@@ -674,8 +674,11 @@ describe("modules.plugins.obsidian", function()
 
             obsidian.set_vaults_root_for_tests(root)
 
+            ---@type string[]?
             local items
             local original = vim.ui.select
+
+            ---@diagnostic disable-next-line: duplicate-set-field
             vim.ui.select = function(list)
                 items = list
             end

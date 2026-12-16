@@ -637,5 +637,56 @@ describe("modules.plugins.obsidian", function()
             assert(elapsed_ms < 100, "scan took " .. elapsed_ms .. "ms")
             vim.fn.delete(root, "rf")
         end)
+
+        it("skips excluded top-level workspaces when scanning the vaults root", function()
+            local root = vim.fn.tempname()
+
+            write_note(vim.fs.joinpath(root, "personal", "keep.md"), { "keep" })
+            write_note(vim.fs.joinpath(root, "rumblepipe", "a.md"), { "x" })
+            write_note(vim.fs.joinpath(root, "vaultrag", "b.md"), { "x" })
+            write_note(vim.fs.joinpath(root, "__pycache__", "c.md"), { "x" })
+            write_note(vim.fs.joinpath(root, "personal", "rumblepipe", "nested.md"), { "nested" })
+            root = obsidian.normalize_path(root)
+            obsidian.set_vaults_root_for_tests(root)
+
+            assert.same({
+                vim.fs.joinpath(root, "personal", "keep.md"),
+                vim.fs.joinpath(root, "personal", "rumblepipe", "nested.md"),
+            }, obsidian.get_markdown_files(root))
+            vim.fn.delete(root, "rf")
+        end)
+
+        it("classifies excluded workspace names", function()
+            assert.is_true(obsidian.is_excluded_workspace_name("rumblepipe"))
+            assert.is_true(obsidian.is_excluded_workspace_name("vaultrag"))
+            assert.is_true(obsidian.is_excluded_workspace_name("__pycache__"))
+            assert.is_true(obsidian.is_excluded_workspace_name(".obsidian"))
+            assert.is_false(obsidian.is_excluded_workspace_name("personal"))
+            assert.is_false(obsidian.is_excluded_workspace_name("ai"))
+        end)
+
+        it("only offers non-excluded workspaces in set_workspace", function()
+            local root = vim.fn.tempname()
+
+            for _, name in ipairs({ "ai", "personal", "rumblepipe", "vaultrag", "__pycache__" }) do
+                vim.fn.mkdir(vim.fs.joinpath(root, name), "p")
+            end
+
+            obsidian.set_vaults_root_for_tests(root)
+
+            ---@type string[]?
+            local items
+            local original = vim.ui.select
+
+            ---@diagnostic disable-next-line: duplicate-set-field
+            vim.ui.select = function(list)
+                items = list
+            end
+            obsidian.select_workspace()
+            vim.ui.select = original
+
+            assert.same({ "ai", "personal" }, items)
+            vim.fn.delete(root, "rf")
+        end)
     end)
 end)

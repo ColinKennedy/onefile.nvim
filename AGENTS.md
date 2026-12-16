@@ -79,6 +79,7 @@ Tracked workflows cover:
 - Keep keymaps and user commands discoverable: every new or modified keymap or user command should have a clear `desc` unless there is a specific reason it cannot.
 - Use `vim.api`, `vim.fn`, `vim.fs`, and `vim.tbl_*` consistently with nearby code.
 - Respect existing environment overrides such as `NEOVIM_GIT_EXECUTABLE_PATH`, `NEOVIM_RIPGREP_EXECUTABLE_PATH`, and `NEOVIM_SESSIONS_DIRECTORY_NAME`.
+- Build filesystem paths with `vim.fs.joinpath`, never `"/"` concatenation. See [.agents/filesystem.md](.agents/filesystem.md).
 - Avoid broad refactors in `init.lua`; it is a large personal config, so narrow behavior-driven changes are usually safer.
 
 ## Testing Guidance

@@ -323,6 +323,20 @@ function _P.get_wikilink_target_at_cursor(buffer, cursor_row, cursor_column)
     end
 end
 
+-- NOTE: Top-level vault directories that are never searched or selectable as workspaces.
+-- Directories starting with `.` or `_` (e.g. `__pycache__`) are excluded as well.
+local _EXCLUDED_WORKSPACES = { rumblepipe = true, vaultrag = true }
+
+--- Check if a top-level vault directory should be ignored.
+---
+---@param name string The directory name directly under the vaults root.
+---@return boolean # If `name` is hidden, starts with `_`, or is hard-coded as excluded, return `true`.
+function _P.is_excluded_workspace_name(name)
+    local first = name:sub(1, 1)
+
+    return first == "." or first == "_" or _EXCLUDED_WORKSPACES[name] == true
+end
+
 --- Collect markdown files under `directory`, skipping hidden directories.
 ---
 --- Hidden directories (`.git`, `.venv`, `.obsidian`, etc.) never hold notes but
@@ -372,7 +386,24 @@ function _P.get_markdown_files(workspace_root)
     ---@type string[]
     local paths = {}
 
-    _P.collect_markdown_files((_P.normalize_path(workspace_root):gsub("/+$", "")), paths)
+    local root = (_P.normalize_path(workspace_root):gsub("/+$", ""))
+    local vaults_root = (_P.normalize_path(_P.get_vaults_root_path()):gsub("/+$", ""))
+
+    if _get_comparison_path(root) == _get_comparison_path(vaults_root) then
+        -- Scanning every workspace: skip excluded top-level directories.
+        for _, name in ipairs(vim.fn.readdir(root)) do
+            local path = root .. "/" .. name
+
+            if not _P.is_excluded_workspace_name(name) and vim.fn.isdirectory(path) == 1 then
+                _P.collect_markdown_files(path, paths)
+            elseif name:lower():sub(-3) == ".md" and vim.fn.isdirectory(path) == 0 then
+                table.insert(paths, path)
+            end
+        end
+    else
+        _P.collect_markdown_files(root, paths)
+    end
+
     table.sort(paths)
 
     return paths
@@ -957,9 +988,9 @@ end
 ---
 ---@param vault_root string The absolute path containing workspace directories.
 ---@param name string The directory name to check.
----@return boolean # If `name` is a non-hidden directory, return `true`.
+---@return boolean # If `name` is a non-excluded directory, return `true`.
 local function _is_visible_workspace_directory(vault_root, name)
-    if name:sub(1, 1) == "." then
+    if _P.is_excluded_workspace_name(name) then
         return false
     end
 

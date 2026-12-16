@@ -1954,7 +1954,7 @@ local function _get_terminal_job_directory(buffer)
         return nil
     end
 
-    local has_directory, directory = pcall(vim.uv.fs_realpath, "/proc/" .. pid .. "/cwd")
+    local has_directory, directory = pcall(vim.uv.fs_realpath, vim.fs.joinpath("/proc", tostring(pid), "cwd"))
 
     if has_directory and type(directory) == "string" and vim.fn.isdirectory(directory) == 1 then
         return directory

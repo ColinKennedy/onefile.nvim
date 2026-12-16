@@ -27,7 +27,7 @@ vim.opt.swapfile = false
 vim.opt.backup = false
 vim.opt.undofile = true
 local temporary_directory = os.getenv("HOME") or os.getenv("APPDATA")
-vim.opt.undodir = temporary_directory .. "/.vim/undodir"
+vim.opt.undodir = vim.fs.joinpath(temporary_directory, ".vim", "undodir")
 vim.api.nvim_create_autocmd("BufWritePost", {
     pattern = "*",
     callback = function(event)

@@ -359,7 +359,7 @@ function _P.collect_markdown_files(directory, output)
             break
         end
 
-        local path = directory .. "/" .. name
+        local path = vim.fs.joinpath(directory, name)
 
         if kind == "link" then
             local stat = vim.uv.fs_stat(path)
@@ -393,7 +393,7 @@ function _P.get_markdown_files(workspace_root)
     if _get_comparison_path(root) == _get_comparison_path(vaults_root) then
         -- Scanning every workspace: skip excluded top-level directories.
         for _, name in ipairs(vim.fn.readdir(root)) do
-            local path = root .. "/" .. name
+            local path = vim.fs.joinpath(root, name)
 
             if not _P.is_excluded_workspace_name(name) and vim.fn.isdirectory(path) == 1 then
                 _P.collect_markdown_files(path, paths)
